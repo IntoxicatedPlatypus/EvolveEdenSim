@@ -76,7 +76,6 @@ function Simulate() {
 }
 
 function InitStats(params) {
-    console.log(params);
     return {
         outputStr: "",
         ticks: 0,
@@ -141,16 +140,41 @@ function SimCancel(params, stats) {
     }
 }
 
+function TickLength() {
+    let tickLength = 250;
+    if (gSim.params.hyper) {
+        tickLength *= TraitSelect(gSim.params.hyper, 0.99, 0.98, 0.97, 0.95, 0.94, 0.93, 0.92);
+    }
+    if (gSim.params.slow) {
+        tickLength *= TraitSelect(gSim.params.slow, 1.14, 1.13, 1.12, 1.1, 1.08, 1.06, 1.05);
+    }
+    return tickLength;
+}
+
+function TraitSelect(trait_rank, rank_tenth, rank_quarter, rank_half, rank_1, rank_2, rank_3, rank_4) {
+    switch (trait_rank || 1) {
+        case 0.1:
+            return rank_tenth;
+        case 0.25:
+            return rank_quarter;
+        case 0.5:
+            return rank_half;
+        case 1:
+        default:
+            return rank_1;
+        case 2:
+            return rank_2;
+        case 3:
+            return rank_3;
+        case 4:
+            return rank_4;
+    }
+}
+
 function SimResults() {
     let params = gSim.params;
     let stats = gSim.stats;
-    let tickLength = 250;
-    if (params.hyper) {
-        tickLength *= 0.95;
-    }
-    if (params.slow) {
-        tickLength *= 1.1;
-    }
+    let tickLength = TickLength()
     let ticksPerHour = tickLength / 1000 / 3600;
     let hours = (stats.ticks * tickLength / 1000) / 3600;
     let maxSoldiers = params.landers * PopFactor(params.highPop) * 3 + params.garrison;
@@ -481,6 +505,7 @@ function UpdateUIStrings(e) {
 function OnChange() {
 
     GetParams();
+    console.log(gParams);
 
     /* If cpuThreads is invalid, set it to default based on user hardware.
        This will always happen on first load because the default in the html file is -1 */
@@ -506,16 +531,6 @@ function OnChange() {
     /* Recalculate current astrological sign */
     if (gSim.params.astrology == 'current') {
         gSim.params.astrology = GetStarSign();
-    }
-
-    /* Parse technophobe info */
-    let technophobe_input = gSim.params.technophobe;
-    if (technophobe_input >= 100) {
-        gSim.params.technophobe = technophobe_input % 100;
-        gSim.params.additional_technophobe_universes = Math.floor(technophobe_input / 100);
-    } else {
-        gSim.params.technophobe = Math.min(technophobe_input, 5);
-        gSim.params.additional_technophobe_universes = Math.max(technophobe_input - 5, 0);
     }
 
     /* Request info from a worker.  It will reply with Army rating, training rate, etc.
@@ -860,60 +875,38 @@ function ConvertSave(save) {
     $('#dark_energy')[0].value = save.prestige && save.prestige.Dark.count || 0;
     $('#harmony')[0].value = save.prestige && save.prestige.Harmony.count || 0;
     $('#evil_lemon')[0].value = save.stats.achieve['extinct_sludge'] && save.stats.achieve.extinct_sludge['e'] || 0;
-    $('#what_is_best')[0].value = save.stats.achieve['what_is_best'] && save.stats.achieve.what_is_best['e'] || 0;
     $('#lamentis')[0].value = save.stats.achieve['lamentis'] && save.stats.achieve.lamentis['l'] || 0;
     $('#biome')[0].value = save.city.biome;
     $('#orbit')[0].value = save.city.calendar.orbit;
 
-    $('#emfield')[0].checked = save.race['emfield'] ? true : false;
     $('#witch_hunter')[0].checked = save.race['witch_hunter'] ? true : false;
     $('#orbit_decayed')[0].checked = save.race.orbit_decayed ? true : false;
     $('#banana')[0].checked = save.race['banana'] ? true : false;
     $('#rage')[0].checked = save.city['ptrait'] && save.city.ptrait.includes('rage') ? true : false;
     $('#elliptical')[0].checked = save.city['ptrait'] && save.city.ptrait.includes('elliptical') ? true : false;
-    $('#flare')[0].checked = save.city['ptrait'] && save.city.ptrait.includes('flare') ? true : false;
-    $('#ancient_ruins')[0].checked = save.race['ancient_ruins'] ? true : false;
     $('#rejuvenated')[0].checked = save.race['rejuvenated'] ? true : false;
-    let technophobe_l = save.stats.achieve['technophobe'] && save.stats.achieve.technophobe.l;
-    let technophobe_additional = 0;
-    let universes = ['e', 'a', 'h', 'm', 'mg'];
-    for (let idx in universes) {
-        if (save.stats.achieve['technophobe'] && save.stats.achieve.technophobe[universes[idx]] >= 5) {
-            technophobe_additional++;
-        }
-    }
-    $('#technophobe')[0].value = technophobe_l >= 5 ? 5 + technophobe_additional : technophobe_l + 100 * technophobe_additional;
     $('#bureaucratic_efficiency')[0].checked = save['genes'] && save.genes['governor'] && save.genes.governor >= 3 ? true : false;
 
-    $('#aquatic')[0].checked = (save.race.species == "sharkin" || save.race.species == "octigoran");
-    $('#aggressive')[0].value = save.race['aggressive'] || 0;
     $('#apexPredator')[0].value = save.race['apex_predator'] || 0;
     $('#astrologer')[0].value = save.race['astrologer'] || 0;
     $('#armored')[0].value = save.race['armored'] || 0;
     $('#artifical')[0].value = save.race['artifical'] || 0;
     $('#beast')[0].value = save.race['beast'] || 0;
-    $('#blurry')[0].value = save.race['blurry'] || 0;
     $('#brute')[0].value = save.race['brute'] || 0;
     $('#cannibal')[0].value = save.race['cannibalize'] || 0;
     $('#cautious')[0].value = save.race['cautious'] || 0;
     $('#chameleon')[0].value = save.race['chameleon'] || 0;
-    $('#chicken')[0].value = save.race['chicken'] || 0;
     $('#claws')[0].value = save.race['claws'] || 0;
-    $('#curious')[0].value = save.race['curious'] || 0;
     $('#diverse')[0].value = save.race['diverse'] || 0;
     $('#elemental')[0].value = save.race['elemental'] || 0;
-    $('#elusive')[0].value = save.race['elusive'] || 0;
     $('#empowered')[0].value = save.race['empowered'] || 0;
     $('#evil')[0].value = save.race['evil'] || 0;
     $('#fiery')[0].value = save.race['fiery'] || 0;
-    $('#ghostly')[0].value = save.race['ghostly'] || 0;
     $('#grenadier')[0].value = save.race['grenadier'] || 0;
     $('#highPop')[0].value = save.race['high_pop'] || 0;
     $('#hivemind')[0].value = save.race['hivemind'] || 0;
     $('#holy')[0].value = save.race['holy'] || 0;
     $('#hyper')[0].value = save.race['hyper'] || 0;
-    $('#instincts')[0].value = save.race['instinct'] || 0;
-    $('#kindling')[0].value = save.race['kindling_kindred'] || 0;
     $('#ocularPower')[0].value = save.race['ocular_power'] || 0;
     $('#ooze')[0].value = save.race['ooze'] || 0;
     $('#parasite')[0].value = save.race['parasite'] || 0;
@@ -923,12 +916,9 @@ function ConvertSave(save) {
     $('#rhinoRage')[0].value = save.race['rage'] || 0;
     $('#regenerative')[0].value = save.race['regenerative'] || 0;
     $('#revive')[0].value = save.race['revive'] || 0;
-    $('#rogue')[0].value = save.race['rogue'] || 0;
     $('#scales')[0].value = save.race['scales'] || 0;
-    $('#slaver')[0].value = save.race['slaver'] || 0;
     $('#slow')[0].value = save.race['slow'] || 0;
     $('#slowRegen')[0].value = save.race['slow_regen'] || 0;
-    $('#smoldering')[0].value = save.race['smoldering'] || 0;
     $('#sniper')[0].value = save.race['sniper'] || 0;
     $('#sticky')[0].value = save.race['sticky'] || 0;
     $('#swift')[0].value = save.race['swift'] || 0;
@@ -952,19 +942,15 @@ function ConvertSave(save) {
     $('#rhinotaur_thralls')[0].value = ParseFathom(save, 'rhinotaur');
     $('#scorpid_thralls')[0].value = ParseFathom(save, 'scorpid');
     $('#sharkin_thralls')[0].value = ParseFathom(save, 'sharkin');
-    $('#tortosian_thralls')[0].value = ParseFathom(save, 'tortosian');
     $('#troll_thralls')[0].value = ParseFathom(save, 'troll');
     $('#unicorn_thralls')[0].value = ParseFathom(save, 'unicorn');
-    $('#wendigo_thralls')[0].value = ParseFathom(save, 'wendigo');
-    $('#yeti_thralls')[0].value = ParseFathom(save, 'yeti');
-
+    
     $('#zealotry')[0].checked = save.tech['fanaticism'] && save.tech['fanaticism'] >= 4 ? true : false;
     $('#vrTraining')[0].checked = save.tech['boot_camp'] && save.tech['boot_camp'] >= 2 ? true : false;
     $('#bacTanks')[0].checked = save.tech['medic'] && save.tech['medic'] >= 2 ? true : false;
     $('#advMedkits')[0].checked = save.tech['medic'] && save.tech['medic'] >= 3 ? true : false;
     $('#astroWish')[0].checked = save.race['wishStats'] && save.race.wishStats['astro'] ? true : false;
-    $('#powerWish')[0].checked = save.race['wishStats'] && save.race.wishStats['ship'] ? true : false;
-
+    
     $('#weaponTech')[0].value = save.tech['military'] ? (save.tech['military'] >= 5 ? save.tech['military'] - 1 : save.tech['military']) : 0;
     $('#armorTech')[0].value = save.tech['armor'] || 0;
     $('#tactical')[0].value = save.race['tactical'] || 0;

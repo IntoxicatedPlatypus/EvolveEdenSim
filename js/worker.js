@@ -476,7 +476,10 @@ function HealRate(params) {
         healCredits = Math.max(0, healCredits + Math.round((params.astroWish ? 8 : 5) * AstroMod(params)));
     }
     if (params.bacTanks) {
-        healCredits *= 2;
+        if (params.advMedkits)
+            healCredits *= 3;
+        else
+            healCredits *= 2;
     }
     healCredits += params.fibroblast * 2;
     if (params.cannibal) {
@@ -535,55 +538,6 @@ function HealSoldiers(params, sim, stats) {
     }
 }
 
-function PatrolCasualties(params, sim, stats, demons, ambush) {
-    var armor;
-    if (ambush) {
-        /* Armor is ineffective in an ambush, and demons are stronger */
-        armor = 0;
-        demons = Math.round(demons * (1 + Math.random() * 3));
-    } else {
-        armor = params.armorTech;
-        if (params.apexPredator) {
-            armor = 0;
-        }
-        if (params.armored) {
-            armor += TraitSelect(params.armored, 0, 1, 1, 2, 2, 2, 2);
-        }
-        if (params.tortosian_thralls) {
-            armor += Math.floor(2 * Fathom(params, params.tortosian_thralls));
-        }
-        if (params.scales) {
-            armor += TraitSelect(params.scales, 0, 1, 1, 1, 1, 2, 2);
-        }
-    }
-
-    let casualties = Math.round(Math.log2((demons / params.patrolSize) / (armor || 1))) - Rand(0, armor);
-    let dead = 0;
-
-    if (casualties > 0) {
-        if (casualties > params.patrolSize) {
-            casualties = params.patrolSize;
-        }
-        casualties = Rand((ambush ? 1 : 0), (casualties + 1));
-        dead = Rand(0, (casualties + 1));
-        let wounded = casualties - dead;
-        if (params.instincts) {
-            let proportion = TraitSelect(params.instincts, 0.1, 0.15, 0.25, 0.5, 0.6, 0.65, 0.7);
-            let reduction = Math.floor(dead * proportion);
-            dead -= reduction;
-            wounded += reduction;
-        }
-        sim.wounded += wounded;
-        sim.soldiers -= dead;
-        stats.soldiersKilled += dead;
-        if (ambush) {
-            stats.ambushDeaths += dead;
-        }
-    }
-
-    return dead;
-}
-
 function TickLength(params) {
     let tickLength = 250;
     if (params.hyper) {
@@ -615,9 +569,6 @@ function TrainingRate(params) {
     }
     if (params.bootCamps) {
         rate *= 1 + params.bootCamps * TrainingBonus(params.vrTraining ? 0.08 : 0.05, params);
-    }
-    if (params.bunkers && params.spectral_training) {
-        rate *= 1 + params.bunkers * TrainingBonus(0.1, params);
     }
     if (params.beast) {
         rate *= TraitSelect(params.beast, 1.03, 1.04, 1.05, 1.1, 1.15, 1.2, 1.25);
