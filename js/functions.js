@@ -12,7 +12,7 @@ export function HealRate(params) {
     if (params.rejuvenated && params.lamentis) {
         healCredits += params.lamentis;
     }
-    if (params.astrology == "cancer") {
+    if (params.astrology == "cancer" || (params.astrology == "current" && GetStarSign() == "cancer")) {
         healCredits = Math.max(0, healCredits + Math.round((params.astroWish ? 8 : 5) * AstroMod(params)));
     }
     if (params.bacTanks) {
@@ -459,5 +459,18 @@ export function RankDown(rank) {
             return 2;
         case 4:
             return 3;
+    }
+}
+
+export function GetStarSign() {
+    let date = new Date();
+    if (date.getMonth() === 1 && date.getDate() >= 19 || date.getMonth() == 2 && date.getDate() <= 20) {
+        return 'pisces';
+    } else if (date.getMonth() == 2 && date.getDate() >= 21 || date.getMonth() == 3 && date.getDate() <= 19) {
+        return 'aries';
+    } else if (date.getMonth() == 5 && date.getDate() >= 22 || date.getMonth() == 6 && date.getDate() <= 22) {
+        return 'cancer';
+    } else {
+        return 'other';
     }
 }

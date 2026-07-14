@@ -1,4 +1,4 @@
-import { HealRate, TickLength, SpeedMod, TrainingRate, ArmyRating, TraitSelect, AstroMod, Rand, PopFactor, SoldierRequirement, RankUp, RankDown } from './functions.js';
+import { HealRate, TickLength, SpeedMod, TrainingRate, ArmyRating, TraitSelect, AstroMod, GetStarSign, Rand, PopFactor, SoldierRequirement, RankUp, RankDown } from './functions.js';
 
 var gStop = false;
 var gSimWorkers = [];
@@ -918,19 +918,6 @@ function GroupRow(containerQuery, rowQuery) {
     while (i % 5 != 0) {
         newRow.append('<div class="form-group col-sm"></div>');
         i++;
-    }
-}
-
-function GetStarSign() {
-    let date = new Date();
-    if (date.getMonth() === 1 && date.getDate() >= 19 || date.getMonth() == 2 && date.getDate() <= 20) {
-        return 'pisces';
-    } else if (date.getMonth() == 2 && date.getDate() >= 21 || date.getMonth() == 3 && date.getDate() <= 19) {
-        return 'aries';
-    } else if (date.getMonth() == 5 && date.getDate() >= 22 || date.getMonth() == 6 && date.getDate() <= 22) {
-        return 'cancer';
-    } else {
-        return 'other';
     }
 }
 
