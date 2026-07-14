@@ -18,7 +18,7 @@
     integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM"
     crossorigin="anonymous"></script>
   <script src="js/lz-string/lz-string.min.js" type="text/javascript"></script>
-  <script src="js/tritonsim.js" type="text/javascript"></script>
+  <script src="js/tritonsim.js" type="module"></script>
 
 </head>
 
@@ -1359,6 +1359,19 @@
             </div>
             <input class="form-control form-control-sm hell-sim-param" id="threat" value="0" type="number"
               style="text-align: right">
+          </div>
+        </div>
+        <div class="form-group col-sm">
+          <div class="input-group input-group-sm">
+            <div class="input-group-prepend">
+              <span class="input-group-text">Fail Condition</span>
+            </div>
+            <select class="form-control form-control-sm hell-sim-param" id="failCondition">
+              <option value="soldier">First soldier dead</option>
+              <option value="lander">First lander dead</option>
+              <option value="25%" selected>25% of landers dead</option>
+              <option value="control">Control of ship lost</option>
+            </select>
           </div>
         </div>
       </div>

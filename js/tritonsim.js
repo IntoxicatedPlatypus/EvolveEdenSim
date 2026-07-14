@@ -1,3 +1,5 @@
+import { HealRate, TickLength, SpeedMod, TrainingRate, ArmyRating, TraitSelect, AstroMod, Rand, PopFactor, SoldierRequirement, RankUp, RankDown } from './functions.js';
+
 var gStop = false;
 var gSimWorkers = [];
 var gParams = {};
@@ -41,16 +43,6 @@ function Simulate() {
         gSim.params.astrology = GetStarSign();
     }
 
-    /* Parse technophobe info */
-    let technophobe_input = gSim.params.technophobe;
-    if (technophobe_input >= 100) {
-        gSim.params.technophobe = technophobe_input % 100;
-        gSim.params.additional_technophobe_universes = Math.floor(technophobe_input / 100);
-    } else {
-        gSim.params.technophobe = Math.min(technophobe_input, 5);
-        gSim.params.additional_technophobe_universes = Math.max(technophobe_input - 5, 0);
-    }
-
     gSim.stats = InitStats(gSim.params);
     gSim.startTime = Date.now();
     gSim.progress = 0;
@@ -85,12 +77,16 @@ function InitStats(params) {
         totalPostFightThreat: 0,
         minPostFightThreat: params.threat,
         maxPostFightThreat: params.threat,
+        totalLanders: 0,
+        minLanders: params.landers,
         tritonWars: 0,
         soldiersTrained: 0,
         soldiersKilled: 0,
         soldiersRevived: 0,
         totalWounded: 0,
         maxWounded: 0,
+        totalHurt: 0,
+        maxHurt: 0,
         totalGarrison: 0,
         minGarrison: params.garrison,
         kills: 0,
@@ -140,54 +136,26 @@ function SimCancel(params, stats) {
     }
 }
 
-function TickLength() {
-    let tickLength = 250;
-    if (gSim.params.hyper) {
-        tickLength *= TraitSelect(gSim.params.hyper, 0.99, 0.98, 0.97, 0.95, 0.94, 0.93, 0.92);
-    }
-    if (gSim.params.slow) {
-        tickLength *= TraitSelect(gSim.params.slow, 1.14, 1.13, 1.12, 1.1, 1.08, 1.06, 1.05);
-    }
-    return tickLength;
-}
-
-function TraitSelect(trait_rank, rank_tenth, rank_quarter, rank_half, rank_1, rank_2, rank_3, rank_4) {
-    switch (trait_rank || 1) {
-        case 0.1:
-            return rank_tenth;
-        case 0.25:
-            return rank_quarter;
-        case 0.5:
-            return rank_half;
-        case 1:
-        default:
-            return rank_1;
-        case 2:
-            return rank_2;
-        case 3:
-            return rank_3;
-        case 4:
-            return rank_4;
-    }
-}
-
 function SimResults() {
     let params = gSim.params;
     let stats = gSim.stats;
-    let tickLength = TickLength()
-    let ticksPerHour = tickLength / 1000 / 3600;
-    let hours = (stats.ticks * tickLength / 1000) / 3600;
-    let maxSoldiers = params.landers * PopFactor(params.highPop) * 3 + params.garrison;
+    let tickLength = TickLength(params);
+    let hoursPerTick = tickLength / 1000 / 3600;
+    let hours = stats.ticks * hoursPerTick;
+    let maxSoldiers = SoldierRequirement(params) + params.garrison;
 
     LogResult(stats, " -- Results --\n");
     LogResult(stats, "Sims:  " + gSim.simsDone + "\n");
     LogResult(stats, "Survived:  " + (gSim.simsDone - stats.failures) + " (" + ((1 - stats.failures / gSim.simsDone) * 100).toFixed(2) + "%)\n");
     if (stats.failures > 0) {
         LogResult(stats, "Died:  " + (stats.failures) + " (" + (stats.failures / gSim.simsDone * 100).toFixed(2) + "%)" +
-            ",  avg time: " + (stats.failureTicks * ticksPerHour / stats.failures).toFixed(3) + "h" +
-            ",  min time: " + (stats.minFailureTicks * ticksPerHour).toFixed(3) + "h" +
+            ",  avg time: " + (stats.failureTicks * hoursPerTick / stats.failures).toFixed(3) + "h" +
+            ",  min time: " + (stats.minFailureTicks * hoursPerTick).toFixed(3) + "h" +
             "\n");
     }
+    LogResult(stats, "Active landers   Avg: " + (stats.totalLanders / stats.tritonWars).toFixed(0) +
+        ",  min: " + stats.minLanders +
+        "\n");
     LogResult(stats, "Pre-fight Threat   Avg: " + (stats.totalPreFightThreat / stats.tritonWars).toFixed(0) +
         ",  min: " + stats.minPreFightThreat +
         ",  max: " + stats.maxPreFightThreat +
@@ -223,6 +191,9 @@ function SimResults() {
         "\n");
     LogResult(stats, "Wounded avg: " + (stats.totalWounded / stats.tritonWars).toFixed(1) +
         ",  max " + stats.maxWounded + " of " + maxSoldiers + ' (note, tooltip amount is wound count *before* daily heals)' +
+        "\n");
+    LogResult(stats, "Wounded per day avg: " + (stats.totalHurt / stats.tritonWars).toFixed(1) +
+        ",  max: " + stats.maxHurt +
         "\n");
     if (params.cautious) {
         LogResult(stats, "Cautious weather penalty time: " + ((stats.rainy / stats.tritonWars) * 100).toFixed(1) + "%\n");
@@ -294,7 +265,7 @@ function SetupSimWorkers() {
     /* Add new workers if necessary */
     while (i < workersRequired) {
         if (i >= gSimWorkers.length) {
-            gSimWorkers[i] = new Worker('./js/worker.js');
+            gSimWorkers[i] = new Worker('./js/worker.js', { type: 'module' });
             gSimWorkers[i].onmessage = SimWorkerHandler;
             gSimWorkers[i].onmessageerror = SimWorkerMEHandler;
             gSimWorkers[i].onerror = SimWorkerEHandler;
@@ -321,8 +292,6 @@ function SetupSimWorkers() {
     Every message has a 'cmd' field to specify the message type.  For each cmd, there may be other fields
 
     Messages FROM main TO worker:
-        'info'                  - Request info for updating the UI for army rating, training rate, etc.
-            params                  - Sim parameters
         'start'                 - Start a simulation
             id                      - Worker index ID
             simId                   - Sim number
@@ -331,12 +300,6 @@ function SetupSimWorkers() {
         'stop'                  - Stop the simulation
         
     Messages FROM worker TO main:
-        'info'                  - Response to info request
-            fortressRating          - Fortress combat rating
-            patrolRating            - Normal patrol combat rating
-            patrolRatingDroids      - Droid-augmented patrol combat rating
-            trainingTime            - Soldier training time in ticks per soldier
-            forgeSoldiers           - Number of soldiers required to run the Soul Forge
         'progress'              - Update for progress bar
             increment               - Progress increment as a percentage of the sim
         'done'                  - Simulation finished
@@ -348,10 +311,6 @@ function SetupSimWorkers() {
 
 function SimWorkerHandler(e) {
     switch (e.data.cmd) {
-        case 'info':
-            UpdateUIStrings(e);
-            break;
-
         case 'progress':
             UpdateProgressBar(e.data.increment);
             break;
@@ -446,50 +405,38 @@ function HandleSimStopped(stats) {
         forgeSoldiers           - Number of soldiers required to run the Soul Forge
     }
 */
-function UpdateUIStrings(e) {
+function UpdateUIStrings() {
     let ratingStr = "";
     if (gParams.cautious) {
         ratingStr += "~ ";
     }
     if (gParams.landers > 0) {
-        ratingStr += e.data.soldierRating;
+        ratingStr += Math.round(ArmyRating(gParams));
     }
+
     $('#soldierRating').html(ratingStr);
 
-    let healStr = "" + e.data.healRate;
+    let healStr = "" + HealRate(gParams);
     $('#healRate').html(healStr);
 
     /* Get the training rate in progress (%) per tick, convert to soldiers per hour */
-    let trainingRate = e.data.trainingRate;
-    let tickLength = e.data.tickLength; /* milliseconds */
+    let trainingRate = TrainingRate(gParams);
+    let tickLength = TickLength(gParams); /* milliseconds */
 
     let soldierPerHour = (trainingRate / 100) * (1000 / tickLength) * 3600;
     let trainingTime = (tickLength / 1000) * (100 / trainingRate);
     let trainingStr = trainingTime.toFixed(2) + "sec&nbsp;&nbsp;&nbsp;" + soldierPerHour.toFixed(1);
     var mercRate;
+    let speedMod = 1.0 / SpeedMod(gParams);
     switch (gParams.hireMercs) {
         case 'script':
         case 'governor':
-            mercRate = 240;
-            if (gParams.hyper) {
-                mercRate /= 0.95;
-            }
-            if (gParams.slow) {
-                mercRate /= 1.1;
-            }
+            mercRate = 240 * speedMod;
             trainingStr += "+" + Math.round(mercRate);
             break;
         case 'autoclick':
-            mercRate = 240;
-            let optimalClickerInterval = 15;
-            if (gParams.hyper) {
-                optimalClickerInterval /= 0.95;
-                mercRate /= 0.95;
-            }
-            if (gParams.slow) {
-                optimalClickerInterval /= 1.1;
-                mercRate /= 1.1;
-            }
+            mercRate = 240 * speedMod;
+            let optimalClickerInterval = 15 * speedMod;
             if (gParams.clickerInterval > optimalClickerInterval) {
                 mercRate = (3600 / gParams.clickerInterval);
             }
@@ -533,11 +480,7 @@ function OnChange() {
         gSim.params.astrology = GetStarSign();
     }
 
-    /* Request info from a worker.  It will reply with Army rating, training rate, etc.
-       This is mainly to avoid duplicating the code for calculating these things. */
-    if (gSimWorkers[0]) {
-        gSimWorkers[0].postMessage({ cmd: 'info', params: gSim.params });
-    }
+    UpdateUIStrings();
 
     ShowMercOptions();
 
@@ -714,31 +657,7 @@ function GetParams() {
         if (el.attr('gene_value') && id !== "empowered") {
             const cost = Number(el.attr('gene_value'));
             if (cost >= min && cost <= max) {
-                let val = gParams[id];
-                switch (val) {
-                    default:
-                    case 0:
-                    case 4:
-                        break;
-                    case 0.1:
-                        val = 0.25;
-                        break;
-                    case 0.25:
-                        val = 0.5;
-                        break;
-                    case 0.5:
-                        val = 1;
-                        break;
-                    case 1:
-                        val = 2;
-                        break;
-                    case 2:
-                        val = 3;
-                        break;
-                    case 3:
-                        val = 4;
-                        break;
-                }
+                let val = RankUp(gParams[id]);
                 gParams[id] = val;
             }
         }
@@ -814,31 +733,7 @@ function SetParams() {
         if (el.attr('gene_value') && key !== "empowered") {
             const cost = Number(el.attr('gene_value'));
             if (cost >= min && cost <= max) {
-                let val = gParams[key];
-                switch (val) {
-                    default:
-                    case 0:
-                    case 0.1:
-                        break;
-                    case 0.25:
-                        val = 0.1;
-                        break;
-                    case 0.5:
-                        val = 0.25;
-                        break;
-                    case 1:
-                        val = 0.5;
-                        break;
-                    case 2:
-                        val = 1;
-                        break;
-                    case 3:
-                        val = 2;
-                        break;
-                    case 4:
-                        val = 3;
-                        break;
-                }
+                let val = RankDown(gParams[key]);
                 el.val(val.toString());
             }
         }
@@ -944,13 +839,13 @@ function ConvertSave(save) {
     $('#sharkin_thralls')[0].value = ParseFathom(save, 'sharkin');
     $('#troll_thralls')[0].value = ParseFathom(save, 'troll');
     $('#unicorn_thralls')[0].value = ParseFathom(save, 'unicorn');
-    
+
     $('#zealotry')[0].checked = save.tech['fanaticism'] && save.tech['fanaticism'] >= 4 ? true : false;
     $('#vrTraining')[0].checked = save.tech['boot_camp'] && save.tech['boot_camp'] >= 2 ? true : false;
     $('#bacTanks')[0].checked = save.tech['medic'] && save.tech['medic'] >= 2 ? true : false;
     $('#advMedkits')[0].checked = save.tech['medic'] && save.tech['medic'] >= 3 ? true : false;
     $('#astroWish')[0].checked = save.race['wishStats'] && save.race.wishStats['astro'] ? true : false;
-    
+
     $('#weaponTech')[0].value = save.tech['military'] ? (save.tech['military'] >= 5 ? save.tech['military'] - 1 : save.tech['military']) : 0;
     $('#armorTech')[0].value = save.tech['armor'] || 0;
     $('#tactical')[0].value = save.race['tactical'] || 0;
@@ -1002,30 +897,10 @@ function ConvertSave(save) {
         $('#garrison')[0].value = save.civic.garrison.max;
     }
 
-    $('#encDataAnalysis')[0].value = save.tech.outer && save.tech.outer >= 4 ? 'Yes' : 'No';
+    $('#encDataAnalysis')[0].value = (save.tech.outer && save.tech.outer >= 4);
 
     OnChange();
 
-}
-
-function PopFactor(rank) {
-    switch (rank) {
-        case 0:
-            return 1;
-        case 0.1:
-        case 0.25:
-            return 2;
-        case 0.5:
-            return 3;
-        case 1:
-            return 4;
-        case 2:
-            return 5;
-        case 3:
-            return 6;
-        case 4:
-            return 7;
-    }
 }
 
 function GroupRow(containerQuery, rowQuery) {
@@ -1093,7 +968,7 @@ $(document).ready(function () {
     });
 
     /* Load params from localStorage */
-    paramStr = window.localStorage.getItem('hellSimParams') || false;
+    let paramStr = window.localStorage.getItem('hellSimParams') || false;
     if (paramStr) {
         gParams = JSON.parse(paramStr);
         SetParams();
