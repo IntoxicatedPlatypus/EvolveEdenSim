@@ -1,146 +1,8 @@
-export function HealRate(params) {
-    var healed = 1;
-
-    if (params.regenerative) {
-        healed = TraitSelect(params.regenerative, 1, 2, 3, 4, 5, 6, 7);
-    }
-
-    var healCredits = params.hospitals;
-    if (params.artifical && !params.orbit_decayed) {
-        healCredits = params.bootCamps;
-    }
-    if (params.rejuvenated && params.lamentis) {
-        healCredits += params.lamentis;
-    }
-    if (params.astrology == "cancer" || (params.astrology == "current" && GetStarSign() == "cancer")) {
-        healCredits = Math.max(0, healCredits + Math.round((params.astroWish ? 8 : 5) * AstroMod(params)));
-    }
-    if (params.bacTanks) {
-        if (params.advMedkits)
-            healCredits *= 3;
-        else
-            healCredits *= 2;
-    }
-    healCredits += params.fibroblast * 2;
-    if (params.cannibal) {
-        if (healCredits >= 20) {
-            healCredits *= TraitSelect(params.cannibal, 1.06, 1.08, 1.1, 1.15, 1.2, 1.22, 1.24);
-        } else {
-            healCredits += Math.floor(TraitSelect(params.cannibal, 1.2, 1.6, 2, 3, 4, 4.4, 4.8));
-        }
-        healCredits += 3;
-    }
-    if (params.mantis_thralls) {
-        if (healCredits >= 20) {
-            healCredits *= 1 + 0.15 * Fathom(params, params.mantis_thralls);
-        } else {
-            healCredits += Math.floor(3 * Fathom(params, params.mantis_thralls));
-        }
-    }
-    if (params.highPop) {
-        healCredits *= TraitSelect(params.HighPop, 1.2, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5);
-    }
-    if (params.governor == "soldier") {
-        if (params.bureaucratic_efficiency)
-            healCredits *= 1.5;
-        else
-            healCredits *= 1.4;
-    }
-    if (params.troll_thralls) {
-        healCredits += Math.round(20 * 4 * Fathom(params, params.troll_thralls));
-    }
-    healCredits = Math.round(healCredits);
-
-    var healCost = 20;
-    if (params.slowRegen) {
-        healCost *= TraitSelect(params.slowRegen, 1.45, 1.4, 1.35, 1.25, 1.2, 1.15, 1.12);
-    }
-    healed += healCredits / healCost;
-
-    return healed;
-}
-
-export function TickLength(params) {
-    return 250 * SpeedMod(params);
-}
-
-export function SpeedMod(params) {
-    let speed = 1;
-    if (params.hyper) {
-        speed *= TraitSelect(params.hyper, 0.99, 0.98, 0.97, 0.95, 0.94, 0.93, 0.92);
-    }
-    if (params.slow) {
-        speed *= TraitSelect(params.slow, 1.14, 1.13, 1.12, 1.1, 1.08, 1.06, 1.05);
-    }
-    return speed;
-}
-
-/* Returns soldier training rate in progress points (%) per tick */
-export function TrainingRate(params) {
-    var bootCampBonus;
-
-    bootCampBonus = params.vrTraining == true ? 0.08 : 0.05;
-    bootCampBonus += params.bloodLust * 0.002;
-    if (params.governor == "soldier") {
-        bootCampBonus *= params.bureaucratic_efficiency ? 1.3 : 1.25;
-    }
-
-    /* Rate is calculated in percentage points per second */
-    let rate = 2.5;
-    if (params.highPop) {
-        rate *= TraitSelect(params.highPop, 1.2, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5);
-    }
-    if (params.diverse) {
-        rate /= TraitSelect(params.diverse, 1.4, 1.35, 1.3, 1.25, 1.2, 1.15, 1.12);
-    }
-    if (params.bootCamps) {
-        rate *= 1 + params.bootCamps * TrainingBonus(params.vrTraining ? 0.08 : 0.05, params);
-    }
-    if (params.beast) {
-        rate *= TraitSelect(params.beast, 1.03, 1.04, 1.05, 1.1, 1.15, 1.2, 1.25);
-    }
-    if (params.brute) {
-        rate += TraitSelect(params.brute, 1, 1.25, 1.5, 2.5, 3, 3.5, 3.75);
-    }
-    if (params.orc_thralls) {
-        rate += 2.5 * Fathom(params, params.orc_thralls);
-    }
-    /* Convert to progress per tick (as does the game) */
-    rate *= 0.25;
-
-    return rate;
-}
-
-function TrainingBonus(value, params) {
-    value += params.bloodLust * 0.002;
-    if (params.governor == "soldier") {
-        value *= params.bureaucratic_efficiency ? 1.3 : 1.25;
-    }
-    return value;
-}
-
-export function ArmyRating(params, sim, size, wound) {
-    var wounded = 0;
-
-    if (wound != undefined) {
-        wounded = wound;
-    }
-
+export function ArmyRating(params, size) {
     if (size === undefined) {
-        size = SoldierRequirement(params);
+        size = 25;
     }
     var rating = size;
-
-    if (params.rhinoRage || (params.unfathomable && params.rhinotaur_thralls)) {
-        if (params.rhinoRage) {
-            rating += wounded * TraitSelect(params.rhinoRage, 0.1, 0.2, 0.3, 0.5, 0.6, 0.65, 0.7);
-        }
-        if (params.rhinotaur_thralls) {
-            rating += wounded * (0.5 * Fathom(params, params.rhinotaur_thralls));
-        }
-    } else {
-        rating -= wounded / 2;
-    }
 
     /* Game code subtracts 1 for tech >= 5 to skip bunk beds.  Here that gets skipped in the HTML selection values themselves */
     let weaponTech = params.weaponTech;
@@ -163,13 +25,6 @@ export function ArmyRating(params, sim, size, wound) {
     if (params.zealotry) {
         rating *= 1 + (params.temples * 0.01);
     }
-    if (sim && params.rhinoRage) {
-        let rageBonus = TraitSelect(params.rhinoRage, 0.002, 0.0025, 0.005, 0.01, 0.0125, 0.014, 0.015);
-        rating *= 1 + (rageBonus * sim.wounded);
-    }
-    if (sim && params.rhinotaur_thralls) {
-        rating *= 1 + 0.01 * Fathom(params, params.rhinotaur_thralls) * sim.wounded;
-    }
     if (params.puny) {
         rating *= TraitSelect(params.puny, 0.8, 0.82, 0.85, 0.9, 0.94, 0.96, 0.97);
     }
@@ -182,11 +37,6 @@ export function ArmyRating(params, sim, size, wound) {
     if (params.chameleon) {
         rating *= TraitSelect(params.chameleon, 1.03, 1.05, 1.1, 1.2, 1.25, 1.3, 1.35);
     }
-    if (params.cautious && sim && sim.weather == 0) {
-        /* Note: old simplified weather was Rand(0, 1000) < 216 */
-        rating *= TraitSelect(params.cautious, 0.84, 0.86, 0.88, 0.9, 0.92, 0.94, 0.96);
-    }
-
     if (params.apexPredator) {
         rating *= TraitSelect(params.apexPredator, 1.1, 1.15, 1.2, 1.3, 1.4, 1.45, 1.5);
     }
@@ -210,15 +60,6 @@ export function ArmyRating(params, sim, size, wound) {
     }
     if (params.pathetic) {
         rating *= TraitSelect(params.pathetic, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.88);
-    }
-    if (params.holy) {
-        rating *= TraitSelect(params.holy, 1.2, 1.25, 1.3, 1.5, 1.6, 1.65, 1.7);
-    }
-    if (params.unicorn_thralls) {
-        rating *= 1 + 0.5 * Fathom(params, params.unicorn_thralls);
-    }
-    if (params.banana) {
-        rating *= 0.8;
     }
     if (params.astrology == "aries") {
         rating *= 1 + Math.round((params.astroWish ? 12 : 10) * AstroMod(params)) / 100;
@@ -261,9 +102,6 @@ export function ArmyRating(params, sim, size, wound) {
                 break;
             default:
                 break;
-        }
-        if (sim && sim.weather == 0 && sim.temp > 0) {
-            moisture += 10;
         }
         rating *= 1 + Math.round(moisture * TraitSelect(params.tusk, 0.4, 0.5, 0.75, 1, 1.2, 1.4, 1.6)) / 100 / 2;
     }
@@ -357,6 +195,31 @@ export function ArmyRating(params, sim, size, wound) {
     return rating;
 }
 
+export function ArmourRating(params, dead) {
+    let armor = 0;
+    let high = 0;
+    if (params.scales) {
+        armor += TraitSelect(params.scales, 0, 1, 1, 2, 2, 2, 2);
+    }
+    if (params.armorTech) {
+        armor += params.armorTech;
+    }
+    if (params.highPop) {
+        high = armor * PopFactor(params) - 1;
+    }
+    if (params.armored) {
+        armor += Math.floor(dead * TraitSelect(params.armored, 0.1, 0.15, 0.25, 0.5, 0.7, 0.8, 0.85));
+    }
+    if (params.tortoisan_thralls) {
+        armor += Math.floor(dead * Fathom(params, params.tortoisan_thralls));
+    }
+
+    return {
+        low: armor,
+        high: armor + high
+    };
+}
+
 export function TraitSelect(trait_rank, rank_tenth, rank_quarter, rank_half, rank_1, rank_2, rank_3, rank_4) {
     switch (trait_rank || 1) {
         case 0.1:
@@ -413,13 +276,6 @@ export function Rand(min, max) {
     return Math.floor(Math.random() * (max - min)) + min;
 }
 
-export function SoldierRequirement(params, landers) {
-    if (landers === undefined)
-        landers = params.landers;
-
-    return landers * PopFactor(params) * 3;
-}
-
 export function RankUp(rank) {
     switch (rank) {
         default:
@@ -464,13 +320,365 @@ export function RankDown(rank) {
 
 export function GetStarSign() {
     let date = new Date();
-    if (date.getMonth() === 1 && date.getDate() >= 19 || date.getMonth() == 2 && date.getDate() <= 20) {
-        return 'pisces';
-    } else if (date.getMonth() == 2 && date.getDate() >= 21 || date.getMonth() == 3 && date.getDate() <= 19) {
+    if (date.getMonth() == 2 && date.getDate() >= 21 || date.getMonth() == 3 && date.getDate() <= 19) {
         return 'aries';
-    } else if (date.getMonth() == 5 && date.getDate() >= 22 || date.getMonth() == 6 && date.getDate() <= 22) {
-        return 'cancer';
     } else {
         return 'other';
+    }
+}
+
+export function FortressDetection(params) {
+    let detection = 100;
+
+    if (params.camoTech)
+        detection -= params.camoTech
+
+    if (params.camoTech == 30 && params.bunkers)
+        detection = Math.max(detection - params.bunkers * 3, 0)
+
+    return detection;
+}
+
+export function Ambush(params) {
+    let size = PopFactor(params) * 25;
+
+    let armyRating = ArmyRating(params, PopFactor(params));
+    let detection = FortressDetection(params);
+
+    let successChance = Math.ceil(armyRating) / (detection * 2);
+    if (successChance > 1)
+        successChance = 1;
+
+    let failureChance = 1 - successChance;
+
+    let successDeaths = 0;
+    for (let i = 0; i < size; i++) {
+        //DEAD CALC
+        let deaths = 0;
+        let armour = ArmourRating(params, i);
+        for (let j = armour.low; j <= armour.high; j++) {
+            if (j == 0) {
+                deaths += i / (armour.high - armour.low + 1);
+            }
+            else {
+                for (let r = 0; r < j; r++) {
+                    deaths += Math.max(i - r, 0) / (armour.high - armour.low + 1) / j;
+                }
+            }
+        }
+        successDeaths += deaths / size;
+    }
+
+    let failureDeaths = size;
+
+    //Ex(T) = P(S)Ex(S) + P(F)Ex(F)
+    //      = P(S)Ex(S) + P(F)(size + Ex(T))
+    //      = P(S)Ex(S) + P(F) size + P(F)Ex(T)
+    //Ex(T) (1 - P(F)) = P(S)Ex(S) + P(F) size
+    //Ex(T) = (P(S)Ex(S) + P(F) size) / (1 - P(F))
+    //      = (P(S)Ex(S) + P(F) size) / P(S)
+
+    return {
+        successChance: successChance,
+        deaths: successChance * successDeaths + failureChance * failureDeaths,
+        deathsPercentage: (successChance * successDeaths + failureChance * failureDeaths) / size,
+        expectedAttacks: params.fortPatrols / successChance,
+        expectedDeaths: params.fortPatrols * (successChance * successDeaths + failureChance * failureDeaths) / (successChance)
+    };
+}
+
+export function Raid(params) {
+    let size = PopFactor(params) * 50;
+
+    let patrols = Math.floor(params.fortPatrols * 2.5) * PopFactor(params);
+
+    if (patrols >= size) {
+        return {
+            successChance: 0,
+            damage: 0,
+            deaths: size,
+            deathsPercentage: 1,
+            expectedAttacks: Infinity,
+            expectedDeaths: Infinity
+        };
+    }
+
+    let detection = FortressDetection(params);
+    let maxDetectionDeaths = Math.max(Math.ceil(PopFactor(params) * detection / 2), 1);
+    let maxDeaths = Math.max(patrols + maxDetectionDeaths, size);
+
+    let deaths = [];
+    for (let i = 0; i < maxDeaths; i++)
+        deaths[i] = 0;
+
+    for (let i = 0; i < maxDetectionDeaths; i++) {
+        //DEAD CALC
+        let armour = ArmourRating(params, patrols + i);
+
+        for (let j = armour.low; j <= armour.high; j++) {
+            if (j == 0) {
+                deaths[patrols + i] += 1 / maxDetectionDeaths / (armour.high - armour.low + 1);
+            }
+            else {
+                for (let r = 0; r < j; r++) {
+                    let d = Math.max(0, Math.min(patrols + i - r, size));
+                    deaths[d] += 1 / maxDetectionDeaths / (armour.high - armour.low + 1) / j;
+                }
+            }
+        }
+    }
+    if (params.noDmgFail) {
+        let damage = [];
+
+        let successChance = 0;
+
+        for (let i = 0; i < maxDeaths; i++) {
+            damage[i] = 0;
+
+            let remaining = size - i;
+            let dmg = Math.ceil(ArmyRating(params, remaining));
+
+            if (dmg > 0) {
+                let cap = Math.min(5000, dmg);
+                let steps = Math.floor(cap / 50);
+                let rem = cap % 50;
+                damage[i] = 50 * steps * (steps - 1) / 2 + rem * steps;
+                if (dmg > cap)
+                    damage[i] += (dmg - cap) * 100;
+
+                if (dmg > 50)
+                    successChance += deaths[i] * (dmg - 50) / dmg;
+
+                damage[i] /= dmg;
+            }
+
+            damage[i] *= deaths[i];
+        }
+
+        let successDeaths = 0;
+        for (let i = 0; i < maxDeaths; i++)
+            successDeaths += i * deaths[i];
+
+        let expectedDeaths = 0;
+        for (let i = 0; i < maxDeaths; i++) {
+            if (damage[i] > 0)
+                expectedDeaths += i * (deaths[i] ** 2) / damage[i];
+            else
+                expectedDeaths += i * deaths[i];
+        }
+
+        return {
+            successChance: successChance,
+            damage: damage.reduce((a, b) => a + b, 0),
+            deaths: successDeaths,
+            deathsPercentage: successDeaths / size,
+            expectedAttacks: params.fortReady / damage.reduce((a, b) => a + b, 0),
+            expectedDeaths: params.fortReady * expectedDeaths
+        };
+    }
+    else {
+        let damage = [];
+
+        for (let i = 0; i < maxDeaths; i++) {
+            damage[i] = 0;
+
+            let remaining = size - i;
+            let dmg = Math.ceil(ArmyRating(params, remaining));
+
+            if (dmg > 0) {
+                let cap = Math.min(5000, dmg);
+                let steps = Math.floor(cap / 50);
+                let rem = cap % 50;
+                damage[i] = 50 * steps * (steps - 1) / 2 + rem * steps;
+                if (dmg > cap)
+                    damage[i] += (dmg - cap) * 100;
+
+                damage[i] /= dmg;
+            }
+
+            damage[i] *= deaths[i];
+        }
+
+        let successDeaths = 0;
+        for (let i = 0; i < maxDeaths; i++)
+            successDeaths += i * deaths[i];
+
+        let expectedDeaths = 0;
+        for (let i = 0; i < maxDeaths; i++) {
+            if (damage[i] > 0)
+                expectedDeaths += i * (deaths[i] ** 2) / damage[i];
+            else
+                expectedDeaths += i * deaths[i];
+        }
+
+        return {
+            successChance: 1,
+            damage: damage.reduce((a, b) => a + b, 0),
+            deaths: successDeaths,
+            deathsPercentage: successDeaths / size,
+            expectedAttacks: params.fortReady / damage.reduce((a, b) => a + b, 0),
+            expectedDeaths: params.fortReady * expectedDeaths
+        };
+    }
+}
+
+export function Siege(params) {
+    let size = PopFactor(params) * 100;
+
+    let patrols = Math.floor(params.fortPatrols * (1 + params.fortReady / 20)) * PopFactor(params);
+
+    if (patrols >= size) {
+        return {
+            successChance: 0,
+            damage: 0,
+            deaths: size,
+            deathsPercentage: 1,
+            expectedAttacks: Infinity,
+            expectedDeaths: Infinity
+        };
+    }
+
+    let remain = size - patrols;
+    let detection = FortressDetection(params);
+    let maxDetectionDeaths = Math.max(PopFactor(params) * detection, 1);
+    let maxDeaths = Math.max(patrols + maxDetectionDeaths, size);
+
+    let deaths = [];
+    for (let i = 0; i < maxDeaths; i++)
+        deaths[i] = 0;
+
+    for (let i = 0; i < maxDetectionDeaths; i++) {
+        //DEAD CALC
+        let armour = ArmourRating(params, patrols + i);
+
+        for (let j = armour.low; j <= armour.high; j++) {
+            if (j == 0) {
+                deaths[patrols + i] += 1 / maxDetectionDeaths / (armour.high - armour.low + 1);
+            }
+            else {
+                for (let r = 0; r < j; r++) {
+                    let d = Math.max(0, Math.min(patrols + i - r, size));
+                    deaths[d] += 1 / maxDetectionDeaths / (armour.high - armour.low + 1) / j;
+                }
+            }
+        }
+    }
+
+
+    let extraDeaths = [];
+    for (let i = 0; i < maxDeaths; i++) {
+        extraDeaths[i] = 0;
+
+        let remaining = size - i;
+        for (let j = 0; j < remaining; j++) {
+            //DEAD CALC
+            let armour = ArmourRating(params, j);
+
+            for (let k = armour.low; k <= armour.high; k++) {
+                if (k == 0) {
+                    extraDeaths[i] += j / remaining / (armour.high - armour.low + 1);
+                }
+                else {
+                    for (let r = 0; r < k; r++) {
+                        let d = Math.max(0, j - r);
+                        extraDeaths[i] += d / remaining / (armour.high - armour.low + 1) / k;
+                    }
+                }
+            }
+        }
+    }
+
+    if (params.noDmgFail) {
+        let damage = [];
+
+        let successChance = 0;
+
+        for (let i = 0; i < maxDeaths; i++) {
+            damage[i] = 0;
+
+            let remaining = size - i;
+            let dmg = Math.ceil(ArmyRating(params, remaining));
+
+            if (dmg > 0) {
+                let cap = Math.min(50000, dmg);
+                let steps = Math.floor(cap / 50);
+                let rem = cap % 50;
+                damage[i] = 50 * steps * (steps - 1) / 2 + rem * steps;
+                if (dmg > cap)
+                    damage[i] += (dmg - cap) * 1000;
+
+                if (dmg > 50)
+                    successChance += deaths[i] * (dmg - 50) / dmg;
+
+                damage[i] /= dmg;
+            }
+
+            damage[i] *= deaths[i] * 0.1;
+        }
+
+        let successDeaths = 0;
+        for (let i = 0; i < maxDeaths; i++)
+            successDeaths += (i + extraDeaths[i]) * deaths[i];
+
+        let expectedDeaths = 0;
+        for (let i = 0; i < maxDeaths; i++) {
+            if (damage[i] > 0)
+                expectedDeaths += (i + extraDeaths[i]) * (deaths[i] ** 2) / damage[i];
+            else
+                expectedDeaths += (i + extraDeaths[i]) * deaths[i];
+        }
+
+        return {
+            successChance: successChance,
+            damage: damage.reduce((a, b) => a + b, 0),
+            deaths: successDeaths,
+            deathsPercentage: successDeaths / size,
+            expectedAttacks: params.fortStrength / damage.reduce((a, b) => a + b, 0),
+            expectedDeaths: params.fortStrength * expectedDeaths
+        };
+    }
+    else {
+        let damage = [];
+
+        for (let i = 0; i < maxDeaths; i++) {
+            damage[i] = 0;
+
+            let remaining = size - i;
+            let dmg = Math.ceil(ArmyRating(params, remaining));
+
+            if (dmg > 0) {
+                let cap = Math.min(50000, dmg);
+                let steps = Math.floor(cap / 50);
+                let rem = cap % 50;
+                damage[i] = 50 * steps * (steps - 1) / 2 + rem * steps;
+                if (dmg > cap)
+                    damage[i] += (dmg - cap) * 1000;
+
+                damage[i] /= dmg;
+            }
+
+            damage[i] *= deaths[i] * 0.1;
+        }
+
+        let successDeaths = 0;
+        for (let i = 0; i < maxDeaths; i++)
+            successDeaths += (i + extraDeaths[i]) * deaths[i];
+
+        let expectedDeaths = 0;
+        for (let i = 0; i < maxDeaths; i++) {
+            if (damage[i] > 0)
+                expectedDeaths += (i + extraDeaths[i]) * (deaths[i] ** 2) / damage[i];
+            else
+                expectedDeaths += (i + extraDeaths[i]) * deaths[i];
+        }
+
+        return {
+            successChance: 1,
+            damage: damage.reduce((a, b) => a + b, 0),
+            deaths: successDeaths,
+            deathsPercentage: successDeaths / size,
+            expectedAttacks: params.fortStrength / damage.reduce((a, b) => a + b, 0),
+            expectedDeaths: params.fortStrength * expectedDeaths
+        };
     }
 }

@@ -1,10 +1,11 @@
+<!DOCTYPE html>
 <html>
 
 <head>
   <meta content="text/html;charset=utf-8" http-equiv="Content-Type">
   <meta content="utf-8" http-equiv="encoding">
   <title>
-    Evolve TritonSim
+    Evolve EdenSim
   </title>
 
   <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css"
@@ -18,14 +19,14 @@
     integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM"
     crossorigin="anonymous"></script>
   <script src="js/lz-string/lz-string.min.js" type="text/javascript"></script>
-  <script src="js/tritonsim.js" type="module"></script>
+  <script src="js/edensim.js" type="module"></script>
 
 </head>
 
 <body>
   <div class="row">
     <div class="col-auto">
-      <h3>Evolve Triton Simulator</h3>
+      <h3>Evolve Eden Fortress Simulator</h3>
     </div>
     <div class="col-auto">
       By Cyan
@@ -53,20 +54,8 @@
           <label class="form-check-label" for="witch_hunter">Witch Hunter ⭐</label>
         </div>
         <div class="col-auto">
-          <input class="form-check-input ml-3 hell-sim-param" type="checkbox" id="orbit_decayed">
-          <label class="form-check-label" for="orbit_decayed">Orbit Decayed ⭐</label>
-        </div>
-        <div class="col-auto">
-          <input class="form-check-input ml-3 hell-sim-param" type="checkbox" id="banana">
-          <label class="form-check-label" for="banana">Banana Republic ⭐</label>
-        </div>
-        <div class="col-auto">
           <input class="form-check-input ml-3 hell-sim-param" type="checkbox" id="rage">
           <label class="form-check-label" for="rage">Rage (Planet)</label>
-        </div>
-        <div class="col-auto">
-          <input class="form-check-input ml-3 hell-sim-param" type="checkbox" id="elliptical">
-          <label class="form-check-label" for="elliptical">Elliptical</label>
         </div>
         <div class="col-auto">
           <input class="form-check-input ml-3 hell-sim-param" type="checkbox" id="rejuvenated">
@@ -133,19 +122,6 @@
           </div>
         </div>
         <div class="form-group col-sm">
-          <div class="input-group input-group-sm">
-            <div class="input-group-prepend">
-              <span class="input-group-text">Lamentis 🏆</span>
-            </div>
-            <select class="form-control form-control-sm hell-sim-param" id="lamentis">
-              <option value=0 selected>Unachieved</option>
-              <option value=1>Basic Star</option>
-              <option value=2>Plain Star</option>
-              <option value=3>Bronze Star</option>
-              <option value=4>Silver Star</option>
-              <option value=5>Gold Star</option>
-            </select>
-          </div>
         </div>
         <div class="form-group col-sm">
         </div>
@@ -187,13 +163,6 @@
           </div>
         </div>
         <div class="form-group col-sm">
-          <div class="input-group input-group-sm">
-            <div class="input-group-prepend">
-              <span class="input-group-text">Orbital Period</span>
-            </div>
-            <input class="form-control form-control-sm hell-sim-param" id="orbit" value="365" type="number" min="10"
-              style="text-align: right">
-          </div>
         </div>
         <div class="form-group col-sm">
         </div>
@@ -242,23 +211,6 @@
         <div class="form-group col-sm">
           <div class="input-group input-group-sm">
             <div class="input-group-prepend">
-              <span class="input-group-text">Artifical (Synthetic)</span>
-            </div>
-            <select class="form-control form-control-sm hell-sim-param" id="artifical" gene_value="5">
-              <option value=0 selected>None</option>
-              <option value=0.1>Rank 0.1</option>
-              <option value=0.25>Rank 0.25</option>
-              <option value=0.5>Rank 0.5</option>
-              <option value=1>Rank 1</option>
-              <option value=2>Rank 2</option>
-              <option value=3>Rank 3</option>
-              <option value=4>Rank 4</option>
-            </select>
-          </div>
-        </div>
-        <div class="form-group col-sm">
-          <div class="input-group input-group-sm">
-            <div class="input-group-prepend">
               <span class="input-group-text">Astrologer (Slitheryn)</span>
             </div>
             <select class="form-control form-control-sm hell-sim-param" id="astrologer" gene_value="3">
@@ -276,60 +228,9 @@
         <div class="form-group col-sm">
           <div class="input-group input-group-sm">
             <div class="input-group-prepend">
-              <span class="input-group-text">Beast (Carnivorous)</span>
-            </div>
-            <select class="form-control form-control-sm hell-sim-param" id="beast" gene_value="2">
-              <option value=0 selected>None</option>
-              <option value=0.1>Rank 0.1</option>
-              <option value=0.25>Rank 0.25</option>
-              <option value=0.5>Rank 0.5</option>
-              <option value=1>Rank 1</option>
-              <option value=2>Rank 2</option>
-              <option value=3>Rank 3</option>
-              <option value=4>Rank 4</option>
-            </select>
-          </div>
-        </div>
-        <div class="form-group col-sm">
-          <div class="input-group input-group-sm">
-            <div class="input-group-prepend">
-              <span class="input-group-text">Brute (Orc)</span>
-            </div>
-            <select class="form-control form-control-sm hell-sim-param" id="brute" gene_value="7">
-              <option value=0 selected>None</option>
-              <option value=0.1>Rank 0.1</option>
-              <option value=0.25>Rank 0.25</option>
-              <option value=0.5>Rank 0.5</option>
-              <option value=1>Rank 1</option>
-              <option value=2>Rank 2</option>
-              <option value=3>Rank 3</option>
-              <option value=4>Rank 4</option>
-            </select>
-          </div>
-        </div>
-        <div class="form-group col-sm">
-          <div class="input-group input-group-sm">
-            <div class="input-group-prepend">
               <span class="input-group-text">Cannibalize (Mantis)</span>
             </div>
             <select class="form-control form-control-sm hell-sim-param" id="cannibal" gene_value="5">
-              <option value=0 selected>None</option>
-              <option value=0.1>Rank 0.1</option>
-              <option value=0.25>Rank 0.25</option>
-              <option value=0.5>Rank 0.5</option>
-              <option value=1>Rank 1</option>
-              <option value=2>Rank 2</option>
-              <option value=3>Rank 3</option>
-              <option value=4>Rank 4</option>
-            </select>
-          </div>
-        </div>
-        <div class="form-group col-sm">
-          <div class="input-group input-group-sm">
-            <div class="input-group-prepend">
-              <span class="input-group-text">Cautious (Animal)</span>
-            </div>
-            <select class="form-control form-control-sm hell-sim-param" id="cautious" gene_value="-2">
               <option value=0 selected>None</option>
               <option value=0.1>Rank 0.1</option>
               <option value=0.25>Rank 0.25</option>
@@ -378,23 +279,6 @@
         <div class="form-group col-sm">
           <div class="input-group input-group-sm">
             <div class="input-group-prepend">
-              <span class="input-group-text">Diverse (Human)</span>
-            </div>
-            <select class="form-control form-control-sm hell-sim-param" id="diverse" gene_value="-4">
-              <option value=0 selected>None</option>
-              <option value=0.1>Rank 0.1</option>
-              <option value=0.25>Rank 0.25</option>
-              <option value=0.5>Rank 0.5</option>
-              <option value=1>Rank 1</option>
-              <option value=2>Rank 2</option>
-              <option value=3>Rank 3</option>
-              <option value=4>Rank 4</option>
-            </select>
-          </div>
-        </div>
-        <div class="form-group col-sm">
-          <div class="input-group input-group-sm">
-            <div class="input-group-prepend">
               <span class="input-group-text">Elemental (Wyvern)</span>
             </div>
             <select class="form-control form-control-sm hell-sim-param" id="elemental" gene_value="5">
@@ -414,24 +298,8 @@
             <div class="input-group-prepend">
               <span class="input-group-text">Empowered (Nephilim)</span>
             </div>
-            <select class="form-control form-control-sm hell-sim-param" id="empowered"> <!--gene cost omitted to skip itself during upgrading-->
-              <option value=0 selected>None</option>
-              <option value=0.1>Rank 0.1</option>
-              <option value=0.25>Rank 0.25</option>
-              <option value=0.5>Rank 0.5</option>
-              <option value=1>Rank 1</option>
-              <option value=2>Rank 2</option>
-              <option value=3>Rank 3</option>
-              <option value=4>Rank 4</option>
-            </select>
-          </div>
-        </div>
-        <div class="form-group col-sm">
-          <div class="input-group input-group-sm">
-            <div class="input-group-prepend">
-              <span class="input-group-text">Evil (Demons or Universe)</span>
-            </div>
-            <select class="form-control form-control-sm hell-sim-param" id="evil" gene_value="0">
+            <select class="form-control form-control-sm hell-sim-param" id="empowered">
+              <!--gene cost omitted to skip itself during upgrading-->
               <option value=0 selected>None</option>
               <option value=0.1>Rank 0.1</option>
               <option value=0.25>Rank 0.25</option>
@@ -500,40 +368,6 @@
               <span class="input-group-text">Hivemind (Antid)</span>
             </div>
             <select class="form-control form-control-sm hell-sim-param" id="hivemind" gene_value="9">
-              <option value=0 selected>None</option>
-              <option value=0.1>Rank 0.1</option>
-              <option value=0.25>Rank 0.25</option>
-              <option value=0.5>Rank 0.5</option>
-              <option value=1>Rank 1</option>
-              <option value=2>Rank 2</option>
-              <option value=3>Rank 3</option>
-              <option value=4>Rank 4</option>
-            </select>
-          </div>
-        </div>
-        <div class="form-group col-sm">
-          <div class="input-group input-group-sm">
-            <div class="input-group-prepend">
-              <span class="input-group-text">Holy (Angelic)</span>
-            </div>
-            <select class="form-control form-control-sm hell-sim-param" id="holy" gene_value="4">
-              <option value=0 selected>None</option>
-              <option value=0.1>Rank 0.1</option>
-              <option value=0.25>Rank 0.25</option>
-              <option value=0.5>Rank 0.5</option>
-              <option value=1>Rank 1</option>
-              <option value=2>Rank 2</option>
-              <option value=3>Rank 3</option>
-              <option value=4>Rank 4</option>
-            </select>
-          </div>
-        </div>
-        <div class="form-group col-sm">
-          <div class="input-group input-group-sm">
-            <div class="input-group-prepend">
-              <span class="input-group-text">Hyper (Cacti)</span>
-            </div>
-            <select class="form-control form-control-sm hell-sim-param" id="hyper" gene_value="4">
               <option value=0 selected>None</option>
               <option value=0.1>Rank 0.1</option>
               <option value=0.25>Rank 0.25</option>
@@ -650,94 +484,9 @@
         <div class="form-group col-sm">
           <div class="input-group input-group-sm">
             <div class="input-group-prepend">
-              <span class="input-group-text">Rage (Rhinotaur)</span>
-            </div>
-            <select class="form-control form-control-sm hell-sim-param" id="rhinoRage" gene_value="4">
-              <option value=0 selected>None</option>
-              <option value=0.1>Rank 0.1</option>
-              <option value=0.25>Rank 0.25</option>
-              <option value=0.5>Rank 0.5</option>
-              <option value=1>Rank 1</option>
-              <option value=2>Rank 2</option>
-              <option value=3>Rank 3</option>
-              <option value=4>Rank 4</option>
-            </select>
-          </div>
-        </div>
-        <div class="form-group col-sm">
-          <div class="input-group input-group-sm">
-            <div class="input-group-prepend">
-              <span class="input-group-text">Regenerative (Troll)</span>
-            </div>
-            <select class="form-control form-control-sm hell-sim-param" id="regenerative" gene_value="8">
-              <option value=0 selected>None</option>
-              <option value=0.1>Rank 0.1</option>
-              <option value=0.25>Rank 0.25</option>
-              <option value=0.5>Rank 0.5</option>
-              <option value=1>Rank 1</option>
-              <option value=2>Rank 2</option>
-              <option value=3>Rank 3</option>
-              <option value=4>Rank 4</option>
-            </select>
-          </div>
-        </div>
-        <div class="form-group col-sm">
-          <div class="input-group input-group-sm">
-            <div class="input-group-prepend">
-              <span class="input-group-text">Revive (Phoenix)</span>
-            </div>
-            <select class="form-control form-control-sm hell-sim-param" id="revive" gene_value="4">
-              <option value=0 selected>None</option>
-              <option value=0.1>Rank 0.1</option>
-              <option value=0.25>Rank 0.25</option>
-              <option value=0.5>Rank 0.5</option>
-              <option value=1>Rank 1</option>
-              <option value=2>Rank 2</option>
-              <option value=3>Rank 3</option>
-              <option value=4>Rank 4</option>
-            </select>
-          </div>
-        </div>
-        <div class="form-group col-sm">
-          <div class="input-group input-group-sm">
-            <div class="input-group-prepend">
               <span class="input-group-text">Scales (Reptiles)</span>
             </div>
             <select class="form-control form-control-sm hell-sim-param" id="scales" gene_value="5">
-              <option value=0 selected>None</option>
-              <option value=0.1>Rank 0.1</option>
-              <option value=0.25>Rank 0.25</option>
-              <option value=0.5>Rank 0.5</option>
-              <option value=1>Rank 1</option>
-              <option value=2>Rank 2</option>
-              <option value=3>Rank 3</option>
-              <option value=4>Rank 4</option>
-            </select>
-          </div>
-        </div>
-        <div class="form-group col-sm">
-          <div class="input-group input-group-sm">
-            <div class="input-group-prepend">
-              <span class="input-group-text">Slow (Tortoise)</span>
-            </div>
-            <select class="form-control form-control-sm hell-sim-param" id="slow" gene_value="-6">
-              <option value=0 selected>None</option>
-              <option value=0.1>Rank 0.1</option>
-              <option value=0.25>Rank 0.25</option>
-              <option value=0.5>Rank 0.5</option>
-              <option value=1>Rank 1</option>
-              <option value=2>Rank 2</option>
-              <option value=3>Rank 3</option>
-              <option value=4>Rank 4</option>
-            </select>
-          </div>
-        </div>
-        <div class="form-group col-sm">
-          <div class="input-group input-group-sm">
-            <div class="input-group-prepend">
-              <span class="input-group-text">Slow Regen (Phoenix)</span>
-            </div>
-            <select class="form-control form-control-sm hell-sim-param" id="slowRegen" gene_value="-4">
               <option value=0 selected>None</option>
               <option value=0.1>Rank 0.1</option>
               <option value=0.25>Rank 0.25</option>
@@ -820,23 +569,6 @@
         <div class="form-group col-sm">
           <div class="input-group input-group-sm">
             <div class="input-group-prepend">
-              <span class="input-group-text">Unfathomable (Eldritch)</span>
-            </div>
-            <select class="form-control form-control-sm hell-sim-param" id="unfathomable" gene_value="15">
-              <option value=0 selected>None</option>
-              <option value=0.1>Rank 0.1</option>
-              <option value=0.25>Rank 0.25</option>
-              <option value=0.5>Rank 0.5</option>
-              <option value=1>Rank 1</option>
-              <option value=2>Rank 2</option>
-              <option value=3>Rank 3</option>
-              <option value=4>Rank 4</option>
-            </select>
-          </div>
-        </div>
-        <div class="form-group col-sm">
-          <div class="input-group input-group-sm">
-            <div class="input-group-prepend">
               <span class="input-group-text">Unfavored (Kamel)</span>
             </div>
             <select class="form-control form-control-sm hell-sim-param" id="unfavored" gene_value="-4">
@@ -861,10 +593,6 @@
         <div class="col-auto">
           <input class="form-check-input ml-3 hell-sim-param" type="checkbox" id="ocular_disintegration">
           <label class="form-check-label" for="ocular_disintegration">Ocular Disintegration</label>
-        </div>
-        <div class="col-auto">
-          <input class="form-check-input ml-3 hell-sim-param" type="checkbox" id="ocular_fear">
-          <label class="form-check-label" for="ocular_fear">Ocular Fear</label>
         </div>
       </div>
       <div class="form-row">
@@ -944,27 +672,9 @@
         <div class="form-group col-sm">
           <div class="input-group input-group-sm">
             <div class="input-group-prepend">
-              <span class="input-group-text">Orc Thralls</span>
+              <span class="input-group-text">Pinguicula Thralls</span>
             </div>
-            <input class="form-control form-control-sm hell-sim-param" id="orc_thralls" value="0" type="number"
-              style="text-align: right">
-          </div>
-        </div>
-        <div class="form-group col-sm">
-          <div class="input-group input-group-sm">
-            <div class="input-group-prepend">
-              <span class="input-group-text">Penguicula Thralls</span>
-            </div>
-            <input class="form-control form-control-sm hell-sim-param" id="penguicula_thralls" value="0" type="number"
-              style="text-align: right">
-          </div>
-        </div>
-        <div class="form-group col-sm">
-          <div class="input-group input-group-sm">
-            <div class="input-group-prepend">
-              <span class="input-group-text">Rhinotaur Thralls</span>
-            </div>
-            <input class="form-control form-control-sm hell-sim-param" id="rhinotaur_thralls" value="0" type="number"
+            <input class="form-control form-control-sm hell-sim-param" id="pinguicula_thralls" value="0" type="number"
               style="text-align: right">
           </div>
         </div>
@@ -986,24 +696,6 @@
               style="text-align: right">
           </div>
         </div>
-        <div class="form-group col-sm">
-          <div class="input-group input-group-sm">
-            <div class="input-group-prepend">
-              <span class="input-group-text">Troll Thralls</span>
-            </div>
-            <input class="form-control form-control-sm hell-sim-param" id="troll_thralls" value="0" type="number"
-              style="text-align: right">
-          </div>
-        </div>
-        <div class="form-group col-sm">
-          <div class="input-group input-group-sm">
-            <div class="input-group-prepend">
-              <span class="input-group-text">Unicorn Thralls</span>
-            </div>
-            <input class="form-control form-control-sm hell-sim-param" id="unicorn_thralls" value="0" type="number"
-              style="text-align: right">
-          </div>
-        </div>
 
         <!-- in row -->
       </div>
@@ -1017,18 +709,6 @@
         <div class="col-auto">
           <input class="form-check-input ml-3 hell-sim-param" type="checkbox" id="zealotry">
           <label class="form-check-label" for="zealotry">Zealotry</label>
-        </div>
-        <div class="col-auto">
-          <input class="form-check-input ml-3 hell-sim-param" type="checkbox" id="vrTraining">
-          <label class="form-check-label" for="vrTraining">VR Training</label>
-        </div>
-        <div class="col-auto">
-          <input class="form-check-input ml-3 hell-sim-param" type="checkbox" id="bacTanks">
-          <label class="form-check-label" for="bacTanks">BAC Tanks</label>
-        </div>
-        <div class="col-auto">
-          <input class="form-check-input ml-3 hell-sim-param" type="checkbox" id="advMedkits">
-          <label class="form-check-label" for="advMedkits">Advanced Medkits</label>
         </div>
         <div class="col-auto">
           <input class="form-check-input ml-3 hell-sim-param" type="checkbox" id="astroWish">
@@ -1048,7 +728,11 @@
               <option value=4>Machine Guns</option>
               <option value=5>Rail Guns</option>
               <option value=6>Laser Rifles</option>
-              <option value=7 selected>Plasma Rifles</option>
+              <option value=7>Plasma Rifles</option>
+              <option value=8>Disruptor Rifles</option>
+              <option value=9>Gauss Rifles</option>
+              <option value=10 selected>Cyborg Soldiers</option>
+              <option value=11>Ethereal Weapons</option>
             </select>
           </div>
         </div>
@@ -1061,7 +745,8 @@
               <option value=0>None</option>
               <option value=1>Leather Armor</option>
               <option value=2>Plate Armor</option>
-              <option value=3 selected>Kevlar</option>
+              <option value=3>Kevlar</option>
+              <option value=4 selected>Nanoweave</option>
             </select>
           </div>
         </div>
@@ -1071,18 +756,9 @@
               <span class="input-group-text">Government</span>
             </div>
             <select class="form-control form-control-sm hell-sim-param" id="government">
-              <option value=anarchy selected>Anarchy</option>
               <option value=autocracy>Autocracy</option>
               <option value=democracy>Democracy</option>
-              <option value=oligarchy>Oligarchy</option>
-              <option value=theocracy>Theocracy</option>
-              <option value=republic>Republic</option>
-              <option value=socialist>Socialist</option>
-              <option value=corpocracy>Corpocracy</option>
-              <option value=technocracy>Technocracy</option>
-              <option value=federation>Federation</option>
-              <option value=magocracy>Magocracy</option>
-              <option value=dictator>Dictatorship</option>
+              <option value=other selected>Other</option>
             </select>
           </div>
         </div>
@@ -1092,21 +768,24 @@
               <span class="input-group-text">Governor</span>
             </div>
             <select class="form-control form-control-sm hell-sim-param" id="governor">
-              <option value=none selected>None</option>
               <option value=bureaucrat>Bureaucrat</option>
-              <option value=criminal>Criminal</option>
-              <option value=educator>Educator</option>
-              <option value=entrepreneur>Entrepreneur</option>
-              <option value=bluecollar>Bluecollar</option>
-              <option value=sports>Sports</option>
-              <option value=noble>Noble</option>
-              <option value=spiritual>Spiritualist</option>
-              <option value=media>Media</option>
               <option value=soldier>Soldier</option>
+              <option value=other selected>Other</option>
             </select>
           </div>
         </div>
         <div class="form-group col-sm">
+          <div class="input-group input-group-sm">
+            <div class="input-group-prepend">
+              <span class="input-group-text">Camouflage</span>
+            </div>
+            <select class="form-control form-control-sm hell-sim-param" id="camoTech">
+              <option value=0 selected>None</option>
+              <option value=10>Camouflage</option>
+              <option value=20>Celestial Tactics</option>
+              <option value=30>Active Camouflage</option>
+            </select>
+          </div>
         </div>
       </div>
 
@@ -1114,18 +793,9 @@
         <div class="form-group col-sm">
           <div class="input-group input-group-sm">
             <div class="input-group-prepend">
-              <span class="input-group-text">Boot Camps</span>
+              <span class="input-group-text">Bunkers</span>
             </div>
-            <input class="form-control form-control-sm hell-sim-param" id="bootCamps" value="5" type="number"
-              style="text-align: right">
-          </div>
-        </div>
-        <div class="form-group col-sm">
-          <div class="input-group input-group-sm">
-            <div class="input-group-prepend">
-              <span class="input-group-text">Hospitals</span>
-            </div>
-            <input class="form-control form-control-sm hell-sim-param" id="hospitals" value="5" type="number"
+            <input class="form-control form-control-sm hell-sim-param" id="bunkers" value="0" type="number"
               style="text-align: right">
           </div>
         </div>
@@ -1135,15 +805,6 @@
               <span class="input-group-text">Tactical Genes</span>
             </div>
             <input class="form-control form-control-sm hell-sim-param" id="tactical" value="10" type="number"
-              style="text-align: right">
-          </div>
-        </div>
-        <div class="form-group col-sm">
-          <div class="input-group input-group-sm">
-            <div class="input-group-prepend">
-              <span class="input-group-text">Fibroblast Genes</span>
-            </div>
-            <input class="form-control form-control-sm hell-sim-param" id="fibroblast" value="5" type="number"
               style="text-align: right">
           </div>
         </div>
@@ -1165,8 +826,6 @@
               style="text-align: right">
           </div>
         </div>
-      </div>
-      <div class="form-row">
         <div class="form-group col-sm">
           <div class="input-group input-group-sm">
             <div class="input-group-prepend">
@@ -1176,248 +835,169 @@
               style="text-align: right">
           </div>
         </div>
-        <div class="form-group col-sm">
-          <div class="input-group input-group-sm">
-            <div class="input-group-prepend">
-              <span class="input-group-text">Blood Lust Level</span>
-            </div>
-            <input class="form-control form-control-sm hell-sim-param" id="bloodLust" value="0" type="number"
-              style="text-align: right">
-          </div>
-        </div>
-        <div class="form-group col-sm">
-        </div>
-        <div class="form-group col-sm">
-        </div>
-        <div class="form-group col-sm">
-        </div>
-      </div>
-
-      <div class="form-row">
-        <div class="form-group col-sm">
-          <div class="input-group input-group-sm">
-            <div class="input-group-prepend">
-              <span class="input-group-text">Auto-Mercs</span>
-            </div>
-            <select class="form-control form-control-sm hell-sim-param" id="hireMercs">
-              <option value=off selected>Off</option>
-              <option value=governor>Governor</option>
-              <option value=script>Volch Script</option>
-              <option value=autoclick>Auto-Click</option>
-            </select>
-          </div>
-        </div>
-        <div class="form-group col-sm" id="moneyCapDiv" hidden>
-          <div class="input-group input-group-sm">
-            <div class="input-group-prepend">
-              <span class="input-group-text">$ Capacity (M)</span>
-            </div>
-            <input class="form-control form-control-sm hell-sim-param" id="moneyCap" value="100" type="number"
-              step="0.001" style="text-align: right">
-          </div>
-        </div>
-        <div class="form-group col-sm" id="moneyIncomeDiv" hidden>
-          <div class="input-group input-group-sm">
-            <div class="input-group-prepend">
-              <span class="input-group-text">$ Income (M/s)</span>
-            </div>
-            <input class="form-control form-control-sm hell-sim-param" id="moneyIncome" value="1" type="number"
-              step="0.001" style="text-align: right">
-          </div>
-        </div>
-        <div class="form-group col-sm" id="scriptCapThresholdDiv" hidden>
-          <div class="input-group input-group-sm">
-            <div class="input-group-prepend">
-              <span class="input-group-text">Cap Threshold %</span>
-            </div>
-            <input class="form-control form-control-sm hell-sim-param" id="scriptCapThreshold" value="90" type="number"
-              style="text-align: right">
-          </div>
-        </div>
-        <div class="form-group col-sm" id="scriptIncomeDiv" hidden>
-          <div class="input-group input-group-sm">
-            <div class="input-group-prepend">
-              <span class="input-group-text">Or Income Seconds</span>
-            </div>
-            <input class="form-control form-control-sm hell-sim-param" id="scriptIncome" value="1" type="number"
-              step="0.001" style="text-align: right">
-          </div>
-        </div>
-        <div class="form-group col-sm" id="clickerIntervalDiv" hidden>
-          <div class="input-group input-group-sm">
-            <div class="input-group-prepend">
-              <span class="input-group-text">Click Interval (s)</span>
-            </div>
-            <input class="form-control form-control-sm hell-sim-param" id="clickerInterval" value="15" type="number"
-              step="0.001" style="text-align: right">
-          </div>
-        </div>
-        <div class="form-group col-sm" id="mercBufferDiv" hidden>
-          <div class="input-group input-group-sm">
-            <div class="input-group-prepend">
-              <span class="input-group-text">Recruitment Buffer</span>
-            </div>
-            <input class="form-control form-control-sm hell-sim-param" id="mercBuffer" value="1" type="number"
-              style="text-align: right">
-          </div>
-        </div>
-        <div class="form-group col-sm" id="mercReserveDiv" hidden>
-          <div class="input-group input-group-sm">
-            <div class="input-group-prepend">
-              <span class="input-group-text">Money Reserve %</span>
-            </div>
-            <input class="form-control form-control-sm hell-sim-param" id="mercReserve" value="100" type="number"
-              style="text-align: right">
-          </div>
-        </div>
-        <div class="form-group col-sm" id="mercsBlank1">
-        </div>
-        <div class="form-group col-sm" id="mercsBlank2">
-        </div>
-        <div class="form-group col-sm" id="mercsBlank3">
-        </div>
-        <div class="form-group col-sm" id="mercsBlank4">
-        </div>
-        <div class="form-group col-sm" id="mercsBlank5">
-        </div>
       </div>
     </div>
 
-    <h5><span id="hSetup" class="collapser" data-target="#cSetup">Triton Setup <span id="hSetupStatus"
+    <h5><span id="hEden" class="collapser" data-target="#cEden">Eden <span id="hEdenStatus"
           class="collapser-icon">-</span></span></h5>
-    <div id="cSetup" class="form-group">
+    <div id="cEden" class="form-group">
       <div class="form-row">
         <div class="form-group col-sm">
           <div class="input-group input-group-sm">
             <div class="input-group-prepend">
-              <span class="input-group-text">Troop Landers</span>
+              <span class="input-group-text">Fortress Strength</span>
             </div>
-            <input class="form-control form-control-sm hell-sim-param" id="landers" value="5" type="number"
+            <input class="form-control form-control-sm hell-sim-param" id="fortStrength" value="100" type="number"
               style="text-align: right">
           </div>
         </div>
         <div class="form-group col-sm">
           <div class="input-group input-group-sm">
             <div class="input-group-prepend">
-              <span class="input-group-text">Garrison Troops</span>
+              <span class="input-group-text">Fortress Readiness</span>
             </div>
-            <input class="form-control form-control-sm hell-sim-param" id="garrison" value="30" type="number"
+            <input class="form-control form-control-sm hell-sim-param" id="fortReady" value="100" type="number"
               style="text-align: right">
           </div>
         </div>
         <div class="form-group col-sm">
           <div class="input-group input-group-sm">
             <div class="input-group-prepend">
-              <span class="input-group-text">Encrypted Data Analysys researched?</span>
+              <span class="input-group-text">Fortress Patrols</span>
             </div>
-            <select class="form-control form-control-sm hell-sim-param" id="encDataAnalysis">
-              <option value=false>No</option>
-              <option value=true selected>Yes</option>
-            </select>
-          </div>
-        </div>
-        <div class="form-group col-sm">
-        </div>
-      </div>
-    </div>
-
-    <h5><span id="hOptions" class="collapser" data-target="#cOptions">Sim Options <span id="hOptionsStatus"
-          class="collapser-icon">-</span></span></h5>
-    <div id="cOptions" class="form-group">
-      <div class="form-row">
-        <div class="form-group col-sm">
-          <div class="input-group input-group-sm">
-            <div class="input-group-prepend">
-              <span class="input-group-text">Sims</span>
-            </div>
-            <input class="form-control form-control-sm hell-sim-param" id="sims" value="200" type="number"
+            <input class="form-control form-control-sm hell-sim-param" id="fortPatrols" value="20" type="number"
               style="text-align: right">
           </div>
         </div>
         <div class="form-group col-sm">
-          <div class="input-group input-group-sm">
-            <div class="input-group-prepend">
-              <span class="input-group-text">Sim Hours</span>
-            </div>
-            <input class="form-control form-control-sm hell-sim-param" id="hours" value="48" type="number"
-              style="text-align: right">
-          </div>
+          <input class="form-check-input ml-3 hell-sim-param" type="checkbox" id="noDmgFail" checked="checked">
+          <label class="form-check-label" for="astroWish">Count 0-damage successes as failures</label>
         </div>
-        <div class="form-group col-sm">
-          <div class="input-group input-group-sm">
-            <div class="input-group-prepend">
-              <span class="input-group-text">CPU Threads</span>
-            </div>
-            <input class="form-control form-control-sm hell-sim-param" id="cpuThreads" value="-1" type="number"
-              style="text-align: right">
-          </div>
-        </div>
-        <div class="form-group col-sm">
-          <div class="input-group input-group-sm">
-            <div class="input-group-prepend">
-              <span class="input-group-text">Initial Ground Resistance</span>
-            </div>
-            <input class="form-control form-control-sm hell-sim-param" id="threat" value="0" type="number"
-              style="text-align: right">
-          </div>
-        </div>
-        <div class="form-group col-sm">
-          <div class="input-group input-group-sm">
-            <div class="input-group-prepend">
-              <span class="input-group-text">Fail Condition</span>
-            </div>
-            <select class="form-control form-control-sm hell-sim-param" id="failCondition">
-              <option value="soldier">First soldier dead</option>
-              <option value="lander">First lander dead</option>
-              <option value="25%" selected>25% of landers dead</option>
-              <option value="control">Control of ship lost</option>
-            </select>
-          </div>
-        </div>
-      </div>
-      <div class="form-row">
-        <div class="col-auto">
-          <b>Outputs:</b>
-        </div>
-        <div class="col-auto">
-          <input class="form-check-input ml-3 hell-sim-param" type="checkbox" id="verbose">
-          <label class="form-check-label" for="verbose">Verbose Logging</label>
-        </div>
-      </div>
-    </div>
-
-    <div class="form-row align-items-center">
-      <div class="col-auto">
-        <button class="btn btn-primary" type="submit" id="simButton">Simulate</button>
-      </div>
-      <div class="col">
-        <div class="progress">
-          <div class="progress-bar" role="progressbar" id="simProgress" aria-valuenow="0" aria-valuemin="0"
-            aria-valuemax="100"></div>
-        </div>
-      </div>
-      <div class="col ml-5">
-        <div class="col-auto">Ground Soldier Rating:</div>
-        <h5 class="text-warning">
-          <div class="col-auto" id="soldierRating"></div>
-        </h5>
-      </div>
-      <div class="col mr-5">
-        <div class="col-auto">Heal Rate:</div>
-        <h5 class="text-warning">
-          <div class="col-auto" id="healRate"></div>
-        </h5>
-      </div>
-      <div class="col mr-5">
-        <div class="col-auto">Training Rate:</div>
-        <h5 class="text-warning">
-          <div class="col-auto" id="trainingRate"></div>
-        </h5>
       </div>
     </div>
   </form>
 
-  <textarea class="form-control form-control-sm" id="result" rows="30" readonly></textarea>
+  <div class="form-row align-items-center">
+    <div class="col ml-5">
+      <div class="col-auto" id="soldierRatingText">Soldier Combat Rating:</div>
+      <h5 class="text-warning">
+        <div class="col-auto" id="soldierRating"></div>
+      </h5>
+    </div>
+    <div class="col ml-5">
+      <div class="col-auto">Soldier Armour:</div>
+      <h5 class="text-warning">
+        <div class="col-auto" id="soldierArmour"></div>
+      </h5>
+    </div>
+    <div class="col ml-5">
+      <div class="col-auto">Fortress Detection:</div>
+      <h5 class="text-warning">
+        <div class="col-auto" id="fortressDetection"></div>
+      </h5>
+    </div>
+    <div class="col ml-5">
+    </div>
+  </div>
+
+  <br><br>
+
+  <div class="form-row align-items-center">
+    <table class="col ml-5">
+      <tr>
+        <th></th>
+        <th>Success Chance / Expected Damage Done</th>
+        <th>Expected Deaths</th>
+        <th>Expected Deaths (%)</th>
+        <th>Expected Attacks needed for Completion</th>
+        <th>Expected Deaths until Completion</th>
+      </tr>
+      <tr>
+        <td>Ambush Patrol</td>
+        <td>
+          <h5 class="text-warning">
+            <div class="col-auto" id="ambushS"></div>
+          </h5>
+        </td>
+        <td>
+          <h5 class="text-warning">
+            <div class="col-auto" id="ambushD"></div>
+          </h5>
+        </td>
+        <td>
+          <h5 class="text-warning">
+            <div class="col-auto" id="ambushP"></div>
+          </h5>
+        </td>
+        <td>
+          <h5 class="text-warning">
+            <div class="col-auto" id="ambushA"></div>
+          </h5>
+        </td>
+        <td>
+          <h5 class="text-warning">
+            <div class="col-auto" id="ambushT"></div>
+          </h5>
+        </td>
+      </tr>
+      <tr>
+        <td>Raid Supplies</td>
+        <td>
+          <h5 class="text-warning">
+            <div class="col-auto" id="raidS"></div>
+          </h5>
+        </td>
+        <td>
+          <h5 class="text-warning">
+            <div class="col-auto" id="raidD"></div>
+          </h5>
+        </td>
+        <td>
+          <h5 class="text-warning">
+            <div class="col-auto" id="raidP"></div>
+          </h5>
+        </td>
+        <td>
+          <h5 class="text-warning">
+            <div class="col-auto" id="raidA"></div>
+          </h5>
+        </td>
+        <td>
+          <h5 class="text-warning">
+            <div class="col-auto" id="raidT"></div>
+          </h5>
+        </td>
+      </tr>
+      <tr>
+        <td>Siege Fortress</td>
+        <td>
+          <h5 class="text-warning">
+            <div class="col-auto" id="siegeS"></div>
+          </h5>
+        </td>
+        <td>
+          <h5 class="text-warning">
+            <div class="col-auto" id="siegeD"></div>
+          </h5>
+        </td>
+        <td>
+          <h5 class="text-warning">
+            <div class="col-auto" id="siegeP"></div>
+          </h5>
+        </td>
+        <td>
+          <h5 class="text-warning">
+            <div class="col-auto" id="siegeA"></div>
+          </h5>
+        </td>
+        <td>
+          <h5 class="text-warning">
+            <div class="col-auto" id="siegeT"></div>
+          </h5>
+        </td>
+      </tr>
+    </table>
+  </div>
 
   <br><br><br><br>
 
